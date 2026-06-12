@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 1 – Mobile App Signup Flow | CODSOFT Portfolio</title>
+  <meta name="description" content="Task 1: Interactive Mobile App Signup Flow prototype by Yokeswaran B for CODSOFT UI/UX Internship." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    .poppins { font-family: 'Poppins', sans-serif; }
+    body { background: #0a0a1a; min-height: 100vh; overflow-x: hidden; }
+
+    /* Phone shell */
+    .phone-shell {
+      width: 375px;
+      min-height: 812px;
+      border-radius: 48px;
+      overflow: hidden;
+      position: relative;
+      box-shadow:
+        0 0 0 12px #1a1a2e,
+        0 0 0 14px #2d2d4e,
+        0 40px 80px rgba(0,0,0,0.6),
+        inset 0 0 0 2px rgba(255,255,255,0.05);
+      transition: all 0.5s cubic-bezier(0.25,0.8,0.25,1);
+    }
+
+    /* Screen container */
+    .screen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateX(100%);
+      transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+      overflow-y: auto;
+    }
+    .screen.active {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .screen.exit-left {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+
+    /* Splash gradient */
+    .splash-bg {
+      background: linear-gradient(160deg, #1a0533 0%, #2d0b5e 40%, #1a0533 100%);
+    }
+    .splash-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+    }
+
+    /* Input styles */
+    .input-field {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      color: white;
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .input-field:focus { border-color: #7c3aed; background: rgba(124,58,237,0.08); }
+    .input-field::placeholder { color: rgba(255,255,255,0.3); }
+
+    /* Buttons */
+    .btn-main {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      border: none;
+      border-radius: 16px;
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 16px;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 8px 24px rgba(124,58,237,0.35);
+    }
+    .btn-main:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,58,237,0.5); }
+    .btn-main:active { transform: scale(0.98); }
+
+    .social-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      color: white;
+      padding: 13px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .social-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
+
+    /* Interest chip */
+    .interest-chip {
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 100px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.7);
+      background: rgba(255,255,255,0.04);
+      white-space: nowrap;
+    }
+    .interest-chip.selected {
+      background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(168,85,247,0.15));
+      border-color: #a855f7;
+      color: white;
+    }
+    .interest-chip:hover { border-color: rgba(168,85,247,0.5); background: rgba(124,58,237,0.1); }
+
+    /* Progress dots */
+    .progress-dot {
+      width: 8px; height: 8px;
+      border-radius: 100px;
+      background: rgba(255,255,255,0.2);
+      transition: all 0.4s;
+    }
+    .progress-dot.active {
+      width: 24px;
+      background: #a855f7;
+    }
+
+    /* Success animation */
+    @keyframes successPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      60% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .success-icon { animation: successPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    @keyframes confettiDrop {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(800px) rotate(360deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 2px;
+      animation: confettiDrop linear forwards;
+    }
+
+    /* Notch */
+    .notch {
+      width: 120px; height: 30px;
+      background: #1a1a2e;
+      border-radius: 0 0 20px 20px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .screen-content { padding-top: 0; }
+
+    /* Fade in */
+    @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+
+    /* Password toggle */
+    .pass-wrapper { position: relative; }
+    .pass-toggle {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      cursor: pointer; color: rgba(255,255,255,0.3); border: none; background: none;
+      transition: color 0.2s;
+    }
+    .pass-toggle:hover { color: rgba(255,255,255,0.7); }
+
+    /* Divider */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      color: rgba(255,255,255,0.25); font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    /* Status bar */
+    .status-bar { padding: 12px 24px 0; display: flex; align-items: center; justify-content: space-between; }
+    .status-time { font-size: 14px; font-weight: 600; color: white; }
+    .status-icons { display: flex; align-items: center; gap: 5px; color: white; font-size: 11px; }
+
+    /* Back button */
+    .back-btn {
+      background: rgba(255,255,255,0.08); border: none; border-radius: 12px;
+      color: white; padding: 8px 14px; font-size: 13px; cursor: pointer;
+      transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.14); }
+
+    /* Outer page bg */
+    .page-bg {
+      background: radial-gradient(ellipse at 20% 20%, rgba(108,99,255,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 80%, rgba(244,114,182,0.08) 0%, transparent 60%),
+                  #0a0a1a;
+    }
+
+    .screen-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.35); text-transform: uppercase;
+      text-align: center; margin-top: 12px;
+    }
+  </style>
+</head>
+<body class="page-bg min-h-screen">
+
+  <!-- Page Header -->
+  <header class="sticky top-0 z-50 border-b border-white/5" style="background:rgba(10,10,26,0.9);backdrop-filter:blur(20px);">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="back-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+          Back
+        </a>
+        <div>
+          <span class="text-xs text-purple-400 font-semibold uppercase tracking-widest">Task 01</span>
+          <h1 class="text-white font-bold text-lg leading-tight">Mobile App Signup Flow</h1>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-3">
+        <span class="text-xs text-gray-500">Yokeswaran B · Roll: 2403727724321182</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="py-12 px-6">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="text-center mb-10">
+        <p class="text-gray-400 text-sm max-w-lg mx-auto">Interactive 4-screen signup flow simulation. Click through each screen to experience the complete onboarding journey.</p>
+      </div>
+
+      <!-- Phone Mockup + Controls -->
+      <div class="flex flex-col items-center gap-8">
+
+        <!-- Progress Indicators -->
+        <div class="flex items-center gap-3" id="progressDots">
+          <div class="progress-dot active" id="dot-0"></div>
+          <div class="progress-dot" id="dot-1"></div>
+          <div class="progress-dot" id="dot-2"></div>
+          <div class="progress-dot" id="dot-3"></div>
+        </div>
+
+        <!-- Screen Labels -->
+        <div class="flex gap-10 text-center">
+          <div class="screen-label" style="color: rgba(168,85,247,0.8);" id="label-0">Splash</div>
+          <div class="screen-label" id="label-1">Sign Up</div>
+          <div class="screen-label" id="label-2">Interests</div>
+          <div class="screen-label" id="label-3">Success</div>
+        </div>
+
+        <!-- Phone Frame -->
+        <div class="phone-shell" style="background:#0f0f20;">
+
+          <!-- ====== SCREEN 1: SPLASH ====== -->
+          <div class="screen active splash-bg" id="screen-0">
+            <!-- Orbs -->
+            <div class="splash-orb" style="width:300px;height:300px;background:rgba(124,58,237,0.4);top:-50px;left:-80px;"></div>
+            <div class="splash-orb" style="width:200px;height:200px;background:rgba(168,85,247,0.3);bottom:100px;right:-40px;"></div>
+            <div class="splash-orb" style="width:150px;height:150px;background:rgba(59,130,246,0.2);top:200px;right:20px;"></div>
+
+            <div class="notch" style="background:#0d0d1e;"></div>
+            <div class="relative z-10 flex flex-col items-center justify-center h-full px-8 pb-16" style="min-height:750px;">
+
+              <!-- Logo area -->
+              <div class="mb-8 fade-in">
+                <div class="w-24 h-24 rounded-3xl flex items-center justify-center mx-auto mb-6" style="background: linear-gradient(135deg,#7c3aed,#c026d3); box-shadow: 0 20px 60px rgba(124,58,237,0.5);">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                  </svg>
+                </div>
+                <h2 class="poppins text-4xl font-bold text-white text-center mb-2">Nexus</h2>
+                <p class="text-center text-purple-300 text-sm">Connect · Discover · Grow</p>
+              </div>
+
+              <div class="w-full space-y-3 fade-in">
+                <button class="btn-main" onclick="goToScreen(1)">
+                  Get Started →
+                </button>
+                <button class="social-btn" style="width:100%;" onclick="goToScreen(1)">
+                  Already have an account? <span style="color:#a855f7;">Sign In</span>
+                </button>
+              </div>
+
+              <p class="text-center text-xs text-purple-900 mt-8 fade-in">By continuing, you agree to our Terms & Privacy Policy</p>
+            </div>
+          </div>
+
+          <!-- ====== SCREEN 2: SIGN UP ====== -->
+          <div class="screen" id="screen-1" style="background:#0f0f20; overflow-y: auto;">
+            <div class="notch" style="background:#090914;"></div>
+            <div class="px-6 py-4">
+              <div class="flex items-center justify-between mb-6">
+                <button class="back-btn" onclick="goToScreen(0)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <span class="text-xs text-gray-500">Step 1 of 3</span>
+              </div>
+
+              <h2 class="poppins text-2xl font-bold text-white mb-1">Create Account</h2>
+              <p class="text-gray-500 text-sm mb-6">Join thousands discovering their potential.</p>
+
+              <!-- Social Logins -->
+              <div class="grid grid-cols-2 gap-3 mb-6">
+                <button class="social-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                  Google
+                </button>
+                <button class="social-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                  Facebook
+                </button>
+              </div>
+
+              <div class="divider mb-6">or sign up with email</div>
+
+              <!-- Form -->
+              <div class="space-y-4 mb-6">
+                <div>
+                  <label class="text-xs text-gray-400 mb-1 block">Full Name</label>
+                  <input type="text" class="input-field" placeholder="Yokeswaran B" />
+                </div>
+                <div>
+                  <label class="text-xs text-gray-400 mb-1 block">Email Address</label>
+                  <input type="email" class="input-field" placeholder="yokes@example.com" />
+                </div>
+                <div>
+                  <label class="text-xs text-gray-400 mb-1 block">Password</label>
+                  <div class="pass-wrapper">
+                    <input type="password" class="input-field" id="passInput" placeholder="Min. 8 characters" style="padding-right:46px;" />
+                    <button class="pass-toggle" onclick="togglePass()">
+                      <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Strength indicator -->
+              <div class="mb-6">
+                <div class="flex gap-1 mb-1">
+                  <div class="h-1 flex-1 rounded-full" style="background:rgba(124,58,237,0.6);"></div>
+                  <div class="h-1 flex-1 rounded-full" style="background:rgba(124,58,237,0.6);"></div>
+                  <div class="h-1 flex-1 rounded-full" style="background:rgba(255,255,255,0.1);"></div>
+                  <div class="h-1 flex-1 rounded-full" style="background:rgba(255,255,255,0.1);"></div>
+                </div>
+                <p class="text-xs text-purple-400">Password strength: Medium</p>
+              </div>
+
+              <button class="btn-main" onclick="goToScreen(2)">Continue →</button>
+            </div>
+          </div>
+
+          <!-- ====== SCREEN 3: INTERESTS ====== -->
+          <div class="screen" id="screen-2" style="background:#0f0f20; overflow-y: auto;">
+            <div class="notch" style="background:#090914;"></div>
+            <div class="px-6 py-4 pb-8">
+              <div class="flex items-center justify-between mb-6">
+                <button class="back-btn" onclick="goToScreen(1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <span class="text-xs text-gray-500">Step 2 of 3</span>
+              </div>
+
+              <h2 class="poppins text-2xl font-bold text-white mb-1">Your Interests</h2>
+              <p class="text-gray-500 text-sm mb-6">Pick at least 3 topics you love. We'll tailor your experience.</p>
+
+              <!-- Interest Grid -->
+              <div class="flex flex-wrap gap-2 mb-8" id="interestGrid">
+                <button class="interest-chip selected" onclick="toggleInterest(this)">🎨 Design</button>
+                <button class="interest-chip" onclick="toggleInterest(this)">💻 Technology</button>
+                <button class="interest-chip selected" onclick="toggleInterest(this)">📸 Photography</button>
+                <button class="interest-chip" onclick="toggleInterest(this)">🎵 Music</button>
+                <button class="interest-chip selected" onclick="toggleInterest(this)">✈️ Travel</button>
+                <button class="interest-chip" onclick="toggleInterest(this)">🍕 Food</button>
+                <button class="interest-chip" onclick="toggleInterest(this)">📚 Reading</button>
+                <button class="interest-chip" onclick="toggleInterest(this)">🏋️ Fitness</button>
+                <button class="interest-chip" onclick="toggleInterest(this)">🎮 Gaming</button>
+                <button class="interest-chip" onclick="toggleInterest(this)">🌿 Nature</button>
+                <button class="interest-chip" onclick="toggleInterest(this)">💡 Startup</button>
+                <button class="interest-chip" onclick="toggleInterest(this)">🎬 Movies</button>
+              </div>
+
+              <div class="mb-4 p-3 rounded-xl" style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.2);">
+                <p class="text-xs text-purple-300" id="selectionCount">✓ 3 interests selected</p>
+              </div>
+
+              <button class="btn-main" onclick="goToScreen(3)">Finish Setup →</button>
+            </div>
+          </div>
+
+          <!-- ====== SCREEN 4: SUCCESS ====== -->
+          <div class="screen" id="screen-3" style="background:#0f0f20; overflow-y: auto;">
+            <div class="notch" style="background:#090914;"></div>
+            <div id="confettiContainer" class="absolute inset-0 pointer-events-none overflow-hidden z-0"></div>
+            <div class="relative z-10 flex flex-col items-center justify-center px-6 pb-8" style="min-height:750px;">
+
+              <!-- Success Icon -->
+              <div class="mb-6 success-icon" id="successIconWrap" style="opacity:0;">
+                <div class="w-24 h-24 rounded-full flex items-center justify-center mx-auto" style="background: linear-gradient(135deg,#059669,#10b981); box-shadow: 0 20px 60px rgba(16,185,129,0.5);">
+                  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+              </div>
+
+              <h2 class="poppins text-3xl font-bold text-white mb-2 text-center">You're In! 🎉</h2>
+              <p class="text-gray-400 text-sm text-center mb-2">Welcome to Nexus, Yokeswaran!</p>
+              <p class="text-gray-600 text-xs text-center mb-8">Your account has been created successfully.</p>
+
+              <!-- Profile Preview Card -->
+              <div class="w-full rounded-2xl p-5 mb-8" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);">
+                <div class="flex items-center gap-4 mb-4">
+                  <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg" style="background:linear-gradient(135deg,#7c3aed,#db2777);">YB</div>
+                  <div>
+                    <div class="font-semibold text-white text-sm">Yokeswaran B</div>
+                    <div class="text-xs text-gray-500">yokes@example.com</div>
+                  </div>
+                  <div class="ml-auto">
+                    <span class="text-xs px-2 py-1 rounded-full" style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.2);">Verified ✓</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-3 py-1 rounded-full" style="background:rgba(124,58,237,0.15);color:#c4b5fd;">🎨 Design</span>
+                  <span class="text-xs px-3 py-1 rounded-full" style="background:rgba(124,58,237,0.15);color:#c4b5fd;">📸 Photography</span>
+                  <span class="text-xs px-3 py-1 rounded-full" style="background:rgba(124,58,237,0.15);color:#c4b5fd;">✈️ Travel</span>
+                </div>
+              </div>
+
+              <button class="btn-main mb-3" onclick="goToScreen(0)">Start Exploring →</button>
+              <button class="social-btn" style="width:100%;" onclick="goToScreen(0)">Complete Your Profile</button>
+            </div>
+          </div>
+
+        </div><!-- end phone-shell -->
+
+        <!-- Screen Navigation Hint -->
+        <p class="text-xs text-gray-600 text-center">Click buttons inside the phone to navigate between screens</p>
+
+      </div><!-- end flex -->
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-6 px-6 text-center">
+    <p class="text-gray-700 text-xs">CODSOFT UI/UX Task 1 · Yokeswaran B · Roll No: 2403727724321182</p>
+  </footer>
+
+  <script>
+    let currentScreen = 0;
+    const totalScreens = 4;
+
+    function goToScreen(target) {
+      const current = document.getElementById(`screen-${currentScreen}`);
+      const next = document.getElementById(`screen-${target}`);
+
+      if (currentScreen === target) return;
+
+      // Animate out
+      current.classList.remove('active');
+      if (target > currentScreen) {
+        current.classList.add('exit-left');
+      } else {
+        current.style.transform = 'translateX(100%)';
+        current.style.opacity = '0';
+      }
+
+      currentScreen = target;
+
+      // Animate in
+      setTimeout(() => {
+        current.classList.remove('exit-left');
+        current.style.transform = '';
+        current.style.opacity = '';
+        next.classList.add('active');
+
+        // Update dots
+        document.querySelectorAll('.progress-dot').forEach((d, i) => {
+          d.classList.toggle('active', i === currentScreen);
+        });
+
+        // Update labels
+        document.querySelectorAll('[id^="label-"]').forEach((l, i) => {
+          l.style.color = i === currentScreen ? 'rgba(168,85,247,0.9)' : 'rgba(255,255,255,0.25)';
+        });
+
+        // Success screen trigger
+        if (target === 3) {
+          triggerSuccess();
+        }
+      }, 50);
+    }
+
+    function togglePass() {
+      const inp = document.getElementById('passInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    let selectedCount = 3;
+    function toggleInterest(btn) {
+      btn.classList.toggle('selected');
+      selectedCount = document.querySelectorAll('.interest-chip.selected').length;
+      document.getElementById('selectionCount').textContent = `✓ ${selectedCount} interest${selectedCount !== 1 ? 's' : ''} selected`;
+    }
+
+    function triggerSuccess() {
+      const icon = document.getElementById('successIconWrap');
+      icon.style.opacity = '1';
+
+      // Confetti
+      const container = document.getElementById('confettiContainer');
+      container.innerHTML = '';
+      const colors = ['#7c3aed','#a855f7','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444'];
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.top = '-10px';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        piece.style.animationDelay = (Math.random() * 1) + 's';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        container.appendChild(piece);
+      }
+    }
+  </script>
+</body>
+</html>

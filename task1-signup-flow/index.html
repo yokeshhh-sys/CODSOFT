@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 1 – Mobile App Signup Flow | CODSOFT UI/UX Internship</title>
+  <meta name="description" content="CODSOFT UI/UX Internship Task 1: A polished, interactive 4-screen Mobile App Signup Flow prototype by Yokeswaran B (Roll No: 2403727724321182)." />
+  <meta name="author" content="Yokeswaran B" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --purple-dark: #5b21b6;
+      --purple-mid: #7c3aed;
+      --purple-light: #a855f7;
+      --pink: #ec4899;
+      --teal: #14b8a6;
+      --emerald: #10b981;
+      --bg-dark: #07071a;
+      --bg-mid: #0e0e26;
+      --glass: rgba(255,255,255,0.055);
+      --glass-border: rgba(255,255,255,0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+    .poppins { font-family: 'Poppins', sans-serif; }
+
+    /* ===== OUTER PAGE ===== */
+    body {
+      background: var(--bg-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #fff;
+    }
+
+    .page-bg {
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 10%, rgba(124,58,237,0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 85% 85%, rgba(236,72,153,0.09) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 55% 55%, rgba(20,184,166,0.05) 0%, transparent 70%),
+        var(--bg-dark);
+    }
+
+    /* ===== GRID OVERLAY ===== */
+    .grid-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* ===== DEVELOPER BANNER ===== */
+    .dev-banner {
+      position: relative; z-index: 50;
+      background: linear-gradient(90deg, rgba(91,33,182,0.95), rgba(124,58,237,0.95), rgba(168,85,247,0.9));
+      border-bottom: 1px solid rgba(168,85,247,0.35);
+      backdrop-filter: blur(20px);
+      padding: 10px 24px;
+      text-align: center;
+    }
+    .dev-banner-inner {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .dev-banner .label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: rgba(255,255,255,0.55);
+    }
+    .dev-banner .value {
+      font-size: 13px; font-weight: 600; color: #fff;
+    }
+    .dev-banner .sep {
+      width: 1px; height: 16px; background: rgba(255,255,255,0.2);
+    }
+    .dev-banner .badge-verified {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.05em;
+      padding: 3px 10px; border-radius: 100px;
+      background: rgba(16,185,129,0.2); color: #6ee7b7;
+      border: 1px solid rgba(16,185,129,0.3);
+    }
+
+    /* ===== NAV ===== */
+    .top-nav {
+      position: sticky; top: 0; z-index: 49;
+      background: rgba(7,7,26,0.88); backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-logo-icon {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: #fff; letter-spacing: -0.5px;
+    }
+    .nav-back {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.6);
+      text-decoration: none; padding: 6px 14px; border-radius: 10px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.2s;
+    }
+    .nav-back:hover { color: #fff; background: rgba(255,255,255,0.12); }
+    .nav-info { font-size: 12px; color: rgba(255,255,255,0.35); }
+
+    /* ===== HERO ===== */
+    .hero { text-align: center; padding: 60px 24px 40px; position: relative; z-index: 10; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 16px; border-radius: 100px;
+      background: rgba(124,58,237,0.12); border: 1px solid rgba(168,85,247,0.25);
+      color: #c4b5fd; font-size: 12px; font-weight: 600;
+      margin-bottom: 20px; letter-spacing: 0.04em;
+    }
+    .hero h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800; line-height: 1.15;
+      background: linear-gradient(135deg, #fff 0%, #c4b5fd 50%, #f9a8d4 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 12px;
+    }
+    .hero p { font-size: 15px; color: rgba(255,255,255,0.45); max-width: 480px; margin: 0 auto 40px; }
+
+    /* ===== SCREEN TABS ===== */
+    .screen-tabs {
+      display: flex; justify-content: center; gap: 6px;
+      margin-bottom: 16px; flex-wrap: wrap; position: relative; z-index: 10;
+    }
+    .tab-btn {
+      padding: 8px 20px; border-radius: 100px; font-size: 12px; font-weight: 600;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.4);
+      transition: all 0.3s; letter-spacing: 0.03em;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(124,58,237,0.4), rgba(168,85,247,0.2));
+      border-color: rgba(168,85,247,0.5); color: #e9d5ff;
+      box-shadow: 0 0 20px rgba(124,58,237,0.2);
+    }
+
+    /* ===== PHONE FRAME ===== */
+    .phone-stage {
+      display: flex; justify-content: center; align-items: flex-start;
+      gap: 40px; padding: 0 24px 60px;
+      position: relative; z-index: 10;
+    }
+
+    .phone-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 24px;
+    }
+
+    .phone-shell {
+      width: 375px; height: 812px;
+      border-radius: 52px; overflow: hidden; position: relative;
+      background: #0e0e26;
+      box-shadow:
+        0 0 0 10px #15152e,
+        0 0 0 12px #222244,
+        0 0 0 14px rgba(255,255,255,0.04),
+        0 60px 120px rgba(0,0,0,0.7),
+        0 20px 60px rgba(0,0,0,0.5),
+        inset 0 0 0 1px rgba(255,255,255,0.04);
+      flex-shrink: 0;
+    }
+
+    /* ===== SCREEN SYSTEM ===== */
+    .screen {
+      position: absolute; inset: 0;
+      opacity: 0; transform: translateX(110%);
+      transition: opacity 0.55s cubic-bezier(0.25, 0.8, 0.25, 1),
+                  transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+      overflow: hidden;
+    }
+    .screen.active { opacity: 1; transform: translateX(0); }
+    .screen.exit-left { opacity: 0; transform: translateX(-110%); }
+    .screen.exit-right { opacity: 0; transform: translateX(110%); }
+
+    /* ===== STATUS BAR ===== */
+    .status-bar {
+      position: relative; z-index: 20;
+      padding: 14px 28px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .status-time { font-size: 14px; font-weight: 700; color: #fff; }
+    .status-icons { display: flex; align-items: center; gap: 4px; }
+
+    /* ===== NOTCH ===== */
+    .notch {
+      width: 126px; height: 32px; border-radius: 0 0 20px 20px;
+      margin: 0 auto; position: relative; z-index: 20;
+    }
+
+    /* ===== SCROLLABLE CONTENT ===== */
+    .scroll-view {
+      height: calc(812px - 46px); overflow-y: auto; overflow-x: hidden;
+      scrollbar-width: none;
+    }
+    .scroll-view::-webkit-scrollbar { display: none; }
+
+    /* ===== INPUT FIELD ===== */
+    .field-wrap { margin-bottom: 16px; }
+    .field-label {
+      display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.45); text-transform: uppercase; margin-bottom: 7px;
+    }
+    .input-field {
+      width: 100%; padding: 14px 16px;
+      background: rgba(255,255,255,0.058); border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px; color: #fff; font-size: 14px; font-weight: 500;
+      outline: none; transition: all 0.3s; caret-color: #a855f7;
+    }
+    .input-field:focus {
+      border-color: #a855f7;
+      background: rgba(124,58,237,0.1);
+      box-shadow: 0 0 0 3px rgba(168,85,247,0.12);
+    }
+    .input-field.error {
+      border-color: #f87171;
+      background: rgba(239,68,68,0.08);
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+    }
+    .input-field::placeholder { color: rgba(255,255,255,0.25); }
+    .error-msg {
+      font-size: 11px; color: #f87171; margin-top: 5px; display: none; align-items: center; gap: 4px;
+    }
+    .error-msg.show { display: flex; }
+
+    /* ===== BUTTONS ===== */
+    .btn-primary {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 60%, #c026d3 100%);
+      border: none; border-radius: 16px; color: #fff;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 8px 32px rgba(124,58,237,0.4);
+      position: relative; overflow: hidden; letter-spacing: 0.02em;
+    }
+    .btn-primary::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, #8b5cf6, #d946ef);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(124,58,237,0.5); }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary span { position: relative; z-index: 1; }
+
+    .btn-outline {
+      width: 100%; padding: 14px;
+      background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 16px; color: rgba(255,255,255,0.8);
+      font-size: 14px; font-weight: 500; cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.2); }
+
+    /* ===== SOCIAL BUTTONS ===== */
+    .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .social-btn {
+      padding: 13px 12px;
+      background: rgba(255,255,255,0.055); border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px; color: #fff; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.3s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .social-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); transform: translateY(-1px); }
+
+    /* ===== DIVIDER ===== */
+    .or-divider {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+      color: rgba(255,255,255,0.25); font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+    }
+    .or-divider::before, .or-divider::after {
+      content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07);
+    }
+
+    /* ===== PASSWORD ===== */
+    .pass-wrap { position: relative; }
+    .pass-toggle {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: rgba(255,255,255,0.3); transition: color 0.2s; padding: 4px;
+    }
+    .pass-toggle:hover { color: rgba(255,255,255,0.7); }
+
+    /* ===== STRENGTH BAR ===== */
+    .strength-row { display: flex; gap: 4px; margin-top: 8px; }
+    .strength-seg {
+      flex: 1; height: 3px; border-radius: 100px;
+      background: rgba(255,255,255,0.08); transition: background 0.4s;
+    }
+    .strength-seg.active-weak { background: #ef4444; }
+    .strength-seg.active-fair { background: #f59e0b; }
+    .strength-seg.active-good { background: #a855f7; }
+    .strength-seg.active-strong { background: #10b981; }
+    .strength-label { font-size: 10px; font-weight: 600; margin-top: 5px; color: rgba(255,255,255,0.4); }
+
+    /* ===== BACK BUTTON ===== */
+    .back-btn {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 11px; color: rgba(255,255,255,0.7); font-size: 13px;
+      padding: 7px 13px; cursor: pointer; transition: all 0.2s;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* ===== STEP INDICATOR ===== */
+    .step-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.3); }
+
+    /* ===== INTEREST CHIPS ===== */
+    .interest-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 18px; border-radius: 100px;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,255,255,0.65); font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.28s; white-space: nowrap;
+      user-select: none;
+    }
+    .interest-chip:hover {
+      border-color: rgba(168,85,247,0.5);
+      background: rgba(124,58,237,0.1); color: #e9d5ff;
+      transform: translateY(-1px);
+    }
+    .interest-chip.selected {
+      border-color: #a855f7;
+      background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(168,85,247,0.15));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.25);
+    }
+    .interest-chip.selected::before { content: '✓ '; font-size: 11px; }
+
+    /* ===== PROGRESS DOTS ===== */
+    .prog-dots { display: flex; gap: 6px; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .prog-dot {
+      width: 8px; height: 8px; border-radius: 100px;
+      background: rgba(255,255,255,0.15); transition: all 0.4s cubic-bezier(0.25,0.8,0.25,1);
+    }
+    .prog-dot.active { width: 26px; background: linear-gradient(90deg, #7c3aed, #a855f7); }
+    .prog-dot.done { background: rgba(168,85,247,0.5); }
+
+    /* ===== SPLASH SCREEN ===== */
+    .splash-bg {
+      background: linear-gradient(160deg, #130529 0%, #1f0847 45%, #120428 100%);
+    }
+    .splash-orb {
+      position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none;
+    }
+    .splash-wave {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 300px;
+      background: linear-gradient(0deg, rgba(124,58,237,0.08) 0%, transparent 100%);
+      border-radius: 40% 40% 0 0;
+    }
+    .app-logo-wrap {
+      width: 96px; height: 96px; border-radius: 32px;
+      background: linear-gradient(135deg, #7c3aed, #c026d3);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+      box-shadow: 0 24px 60px rgba(124,58,237,0.55), inset 0 1px 0 rgba(255,255,255,0.2);
+      position: relative;
+    }
+    .app-logo-ring {
+      position: absolute; inset: -10px; border-radius: 42px;
+      border: 1.5px solid rgba(168,85,247,0.3);
+      animation: rotateSlow 6s linear infinite;
+    }
+    .app-logo-ring-2 {
+      position: absolute; inset: -18px; border-radius: 50px;
+      border: 1px solid rgba(168,85,247,0.12);
+      animation: rotateSlow 10s linear infinite reverse;
+    }
+    @keyframes rotateSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== SUCCESS SCREEN ===== */
+    .success-ring {
+      width: 110px; height: 110px; border-radius: 50%;
+      background: linear-gradient(135deg, #059669, #10b981);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      box-shadow: 0 24px 60px rgba(16,185,129,0.5);
+      animation: successPop 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes successPop {
+      0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+      55% { transform: scale(1.18) rotate(4deg); }
+      80% { transform: scale(0.95) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* ===== CONFETTI ===== */
+    .confetti-piece {
+      position: absolute; width: 8px; height: 8px; border-radius: 2px;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(900px) rotate(540deg) scale(0.5); opacity: 0; }
+    }
+
+    /* ===== ANIMATION KEYFRAMES ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up-1 { animation: fadeUp 0.5s 0.05s ease both; }
+    .fade-up-2 { animation: fadeUp 0.5s 0.15s ease both; }
+    .fade-up-3 { animation: fadeUp 0.5s 0.25s ease both; }
+    .fade-up-4 { animation: fadeUp 0.5s 0.35s ease both; }
+    .fade-up-5 { animation: fadeUp 0.5s 0.45s ease both; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ===== GLASS CARD ===== */
+    .glass-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 18px;
+    }
+
+    /* ===== INFO PANEL (desktop side) ===== */
+    .info-panel {
+      display: none;
+      flex-direction: column; gap: 24px;
+      padding-top: 10px; max-width: 300px;
+    }
+    @media (min-width: 900px) {
+      .info-panel { display: flex; }
+    }
+
+    .info-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px; padding: 24px;
+    }
+    .info-card h3 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .info-card p { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+    .info-card .tag {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 12px;
+      font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 100px;
+    }
+
+    .feature-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .feature-list li {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: rgba(255,255,255,0.6);
+    }
+    .feature-list li .dot {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+    }
+
+    /* ===== SELECTION COUNTER ===== */
+    .selection-counter {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; border-radius: 12px; margin-bottom: 20px;
+      background: rgba(124,58,237,0.1); border: 1px solid rgba(168,85,247,0.2);
+    }
+    .counter-text { font-size: 12px; font-weight: 600; color: #c4b5fd; }
+    .counter-min { font-size: 11px; color: rgba(255,255,255,0.3); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 440px) {
+      .phone-shell { width: 340px; height: 735px; border-radius: 44px; }
+      .scroll-view { height: calc(735px - 46px); }
+    }
+
+    /* ===== FOOTER ===== */
+    .page-footer {
+      position: relative; z-index: 10;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 24px 24px; text-align: center;
+    }
+    .page-footer p { font-size: 12px; color: rgba(255,255,255,0.25); }
+
+    /* ===== CHECKBOX ===== */
+    .check-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; margin-bottom: 20px; }
+    .checkbox-custom {
+      width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; margin-top: 1px;
+    }
+    .checkbox-custom.checked { background: #7c3aed; border-color: #a855f7; }
+    .check-label { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.5; }
+    .check-label a { color: #a855f7; text-decoration: none; }
+
+    /* ===== FLOATING TAG in Success ===== */
+    .interest-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 100px; font-size: 12px;
+      background: rgba(124,58,237,0.18); color: #c4b5fd; border: 1px solid rgba(168,85,247,0.2);
+    }
+
+    /* ===== PULSE RING ===== */
+    @keyframes pulseRing {
+      0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+      70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(16,185,129,0); }
+      100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    }
+    .pulse-ring { animation: pulseRing 2s ease infinite; }
+
+  </style>
+</head>
+<body class="page-bg">
+  <div class="grid-overlay"></div>
+
+  <!-- ===== DEVELOPER BANNER ===== -->
+  <div class="dev-banner" id="devBanner">
+    <div class="dev-banner-inner">
+      <span class="label">Developer</span>
+      <span class="value">Yokeswaran B</span>
+      <div class="sep"></div>
+      <span class="label">Roll No</span>
+      <span class="value" style="font-family: 'Inter', monospace; letter-spacing:0.06em;">2403727724321182</span>
+      <div class="sep"></div>
+      <span class="label">Internship</span>
+      <span class="value">CODSOFT UI/UX</span>
+      <div class="sep"></div>
+      <span class="badge-verified">✓ Task 1 Complete</span>
+    </div>
+  </div>
+
+  <!-- ===== TOP NAV ===== -->
+  <nav class="top-nav">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">CS</div>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:rgba(168,85,247,0.9);letter-spacing:0.1em;text-transform:uppercase;">Task 01</div>
+        <div style="font-size:15px;font-weight:700;color:#fff;line-height:1.2;">Mobile App Signup Flow</div>
+      </div>
+    </div>
+    <a href="../index.html" class="nav-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+      Back to Portfolio
+    </a>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span style="width:6px;height:6px;border-radius:50%;background:#10b981;display:inline-block;animation:pulseRing 2s ease infinite;"></span>
+      Interactive Prototype · 4 Screens
+    </div>
+    <h1>Mobile Signup Flow</h1>
+    <p>Navigate through a complete app onboarding experience — from splash to success. Click the buttons inside the phone to explore each screen.</p>
+  </section>
+
+  <!-- ===== SCREEN TABS ===== -->
+  <div class="screen-tabs">
+    <button class="tab-btn active" id="tab-0" onclick="jumpToScreen(0)">① Splash</button>
+    <button class="tab-btn" id="tab-1" onclick="jumpToScreen(1)">② Sign Up</button>
+    <button class="tab-btn" id="tab-2" onclick="jumpToScreen(2)">③ Interests</button>
+    <button class="tab-btn" id="tab-3" onclick="jumpToScreen(3)">④ Success</button>
+  </div>
+
+  <!-- ===== PROGRESS DOTS ===== -->
+  <div class="prog-dots" id="progressDots">
+    <div class="prog-dot active" id="pd-0"></div>
+    <div class="prog-dot" id="pd-1"></div>
+    <div class="prog-dot" id="pd-2"></div>
+    <div class="prog-dot" id="pd-3"></div>
+  </div>
+
+  <!-- ===== PHONE + INFO STAGE ===== -->
+  <div class="phone-stage">
+
+    <!-- LEFT INFO PANEL (desktop only) -->
+    <div class="info-panel" style="align-self:center;">
+      <div class="info-card">
+        <div style="font-size:22px;margin-bottom:10px;">📱</div>
+        <h3>About This Task</h3>
+        <p>A complete 4-screen mobile signup flow simulating a real app onboarding experience with state management.</p>
+        <div class="tag" style="background:rgba(124,58,237,0.15);border:1px solid rgba(168,85,247,0.2);color:#c4b5fd;">CODSOFT Task 01</div>
+      </div>
+      <div class="info-card">
+        <h3 style="margin-bottom:14px;">Screens Covered</h3>
+        <ul class="feature-list">
+          <li><span class="dot"></span>Splash Screen with CTA</li>
+          <li><span class="dot"></span>Credentials + Social Login</li>
+          <li><span class="dot"></span>Personalization / Interests</li>
+          <li><span class="dot"></span>Animated Success State</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3 style="margin-bottom:14px;">Design Features</h3>
+        <ul class="feature-list">
+          <li><span class="dot"></span>Password strength indicator</li>
+          <li><span class="dot"></span>Form validation & error states</li>
+          <li><span class="dot"></span>Interactive interest chips</li>
+          <li><span class="dot"></span>Confetti success animation</li>
+          <li><span class="dot"></span>Smooth screen transitions</li>
+          <li><span class="dot"></span>Google & Apple social login UI</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PHONE MOCKUP -->
+    <div class="phone-wrap">
+      <div class="phone-shell" id="phoneShell">
+
+        <!-- ======================================= -->
+        <!--  SCREEN 0 – SPLASH                      -->
+        <!-- ======================================= -->
+        <div class="screen active splash-bg" id="screen-0">
+          <!-- Background Orbs -->
+          <div class="splash-orb" style="width:320px;height:320px;background:rgba(124,58,237,0.38);top:-80px;left:-100px;"></div>
+          <div class="splash-orb" style="width:220px;height:220px;background:rgba(168,85,247,0.25);bottom:80px;right:-60px;"></div>
+          <div class="splash-orb" style="width:140px;height:140px;background:rgba(59,130,246,0.18);top:160px;right:10px;"></div>
+          <div class="splash-orb" style="width:100px;height:100px;background:rgba(236,72,153,0.2);bottom:200px;left:20px;"></div>
+          <div class="splash-wave"></div>
+
+          <!-- Notch -->
+          <div class="notch" style="background:#0d0a1f;"></div>
+          <!-- Status Bar -->
+          <div class="status-bar" style="margin-top:-10px;">
+            <span class="status-time" style="color:rgba(255,255,255,0.9);">9:41</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="white" opacity="0.9"><rect x="0" y="4" width="3" height="7" rx="1"/><rect x="4" y="2.5" width="3" height="8.5" rx="1"/><rect x="8" y="0.5" width="3" height="10.5" rx="1"/><rect x="12" y="0" width="3" height="11" rx="1" opacity="0.3"/></svg>
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="white" stroke-width="1.5" opacity="0.9"><path d="M1 4C3.5 1.5 6.5 0 8 0s4.5 1.5 7 4"/><path d="M3 6.5C4.5 5 6 4 8 4s3.5 1 5 2.5"/><path d="M5.5 9C6.3 8.2 7 8 8 8s1.7.2 2.5 1"/><circle cx="8" cy="11" r="1" fill="white"/></svg>
+              <svg width="25" height="13" viewBox="0 0 25 13" fill="none" opacity="0.9"><rect x="0.5" y="0.5" width="21" height="12" rx="3.5" stroke="white" stroke-opacity="0.35"/><rect x="2" y="2" width="16" height="9" rx="2" fill="white"/><path d="M23 4.5v4c.8-.4 1.5-1.1 1.5-2S23.8 4.9 23 4.5z" fill="white" fill-opacity="0.4"/></svg>
+            </div>
+          </div>
+
+          <!-- Main Splash Content -->
+          <div style="position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 32px 40px;min-height:670px;">
+
+            <!-- Logo -->
+            <div class="app-logo-wrap fade-up-1" style="animation-name:fadeUp;">
+              <div class="app-logo-ring"></div>
+              <div class="app-logo-ring-2"></div>
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+
+            <!-- App Name -->
+            <h2 class="poppins fade-up-2" style="font-size:38px;font-weight:900;color:#fff;letter-spacing:-0.5px;margin-bottom:6px;">Nexus</h2>
+            <p class="fade-up-2" style="font-size:14px;color:rgba(196,181,253,0.8);letter-spacing:0.15em;text-transform:uppercase;font-weight:500;margin-bottom:12px;">Connect · Discover · Grow</p>
+
+            <!-- Tagline -->
+            <div class="fade-up-3" style="text-align:center;margin-bottom:48px;padding:0 10px;">
+              <p style="font-size:16px;color:rgba(255,255,255,0.6);line-height:1.6;">Your world, beautifully connected.<br/>Start your journey today.</p>
+            </div>
+
+            <!-- CTA Buttons -->
+            <div style="width:100%;display:flex;flex-direction:column;gap:12px;" class="fade-up-4">
+              <button class="btn-primary" onclick="goToScreen(1)" id="splash-signup-btn">
+                <span>Get Started — It's Free ✦</span>
+              </button>
+              <button class="btn-outline" onclick="goToScreen(1)" id="splash-login-btn">
+                Already have an account? <strong style="color:#c4b5fd;">Log In</strong>
+              </button>
+            </div>
+
+            <!-- Social proof -->
+            <div class="fade-up-5" style="margin-top:28px;display:flex;align-items:center;gap:8px;">
+              <div style="display:flex;">
+                <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);border:2px solid #1a0a35;margin-right:-6px;"></div>
+                <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#10b981,#3b82f6);border:2px solid #1a0a35;margin-right:-6px;"></div>
+                <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);border:2px solid #1a0a35;"></div>
+              </div>
+              <p style="font-size:11px;color:rgba(255,255,255,0.35);">Joined by <strong style="color:rgba(255,255,255,0.6);">240K+</strong> creators worldwide</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================= -->
+        <!--  SCREEN 1 – CREDENTIALS / SIGN UP       -->
+        <!-- ======================================= -->
+        <div class="screen" id="screen-1" style="background:#0e0e26;">
+          <div class="notch" style="background:#090920;"></div>
+          <div class="status-bar" style="margin-top:-10px;">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="white" opacity="0.7"><rect x="0" y="4" width="3" height="7" rx="1"/><rect x="4" y="2.5" width="3" height="8.5" rx="1"/><rect x="8" y="0.5" width="3" height="10.5" rx="1"/><rect x="12" y="0" width="3" height="11" rx="1" opacity="0.3"/></svg>
+              <svg width="25" height="13" viewBox="0 0 25 13" fill="none" opacity="0.7"><rect x="0.5" y="0.5" width="21" height="12" rx="3.5" stroke="white" stroke-opacity="0.35"/><rect x="2" y="2" width="16" height="9" rx="2" fill="white"/><path d="M23 4.5v4c.8-.4 1.5-1.1 1.5-2S23.8 4.9 23 4.5z" fill="white" fill-opacity="0.4"/></svg>
+            </div>
+          </div>
+
+          <div class="scroll-view">
+            <div style="padding:16px 24px 40px;">
+              <!-- Nav row -->
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;" class="fade-up-1">
+                <button class="back-btn" onclick="goToScreen(0)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <span class="step-label">Step 1 of 3</span>
+              </div>
+
+              <!-- Heading -->
+              <div class="fade-up-1" style="margin-bottom:24px;">
+                <h2 class="poppins" style="font-size:26px;font-weight:800;color:#fff;margin-bottom:5px;">Create Account</h2>
+                <p style="font-size:13px;color:rgba(255,255,255,0.4);line-height:1.5;">Join thousands discovering their full potential.</p>
+              </div>
+
+              <!-- Social Login -->
+              <div class="social-row fade-up-2">
+                <button class="social-btn" id="google-btn" onclick="animateSocialBtn(this)">
+                  <!-- Google SVG -->
+                  <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                  Google
+                </button>
+                <button class="social-btn" id="apple-btn" onclick="animateSocialBtn(this)">
+                  <!-- Apple SVG -->
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+                  Apple
+                </button>
+              </div>
+
+              <div class="or-divider fade-up-2">OR CONTINUE WITH EMAIL</div>
+
+              <!-- Form -->
+              <div class="fade-up-3">
+                <!-- Full Name -->
+                <div class="field-wrap">
+                  <label class="field-label">Full Name</label>
+                  <input type="text" class="input-field" id="nameInput" placeholder="e.g. Yokeswaran B"
+                    oninput="validateName(this)" />
+                  <div class="error-msg" id="nameErr">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    Name must be at least 2 characters
+                  </div>
+                </div>
+
+                <!-- Email -->
+                <div class="field-wrap">
+                  <label class="field-label">Email Address</label>
+                  <input type="email" class="input-field" id="emailInput" placeholder="yokes@example.com"
+                    oninput="validateEmail(this)" />
+                  <div class="error-msg" id="emailErr">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    Please enter a valid email address
+                  </div>
+                </div>
+
+                <!-- Password -->
+                <div class="field-wrap">
+                  <label class="field-label">Password</label>
+                  <div class="pass-wrap">
+                    <input type="password" class="input-field" id="passInput" placeholder="Min. 8 characters"
+                      style="padding-right:48px;" oninput="checkStrength(this.value)" />
+                    <button class="pass-toggle" onclick="togglePass()" type="button" aria-label="Toggle password">
+                      <svg id="eyeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                  <!-- Strength bar -->
+                  <div class="strength-row" id="strengthBar">
+                    <div class="strength-seg" id="seg1"></div>
+                    <div class="strength-seg" id="seg2"></div>
+                    <div class="strength-seg" id="seg3"></div>
+                    <div class="strength-seg" id="seg4"></div>
+                  </div>
+                  <div class="strength-label" id="strengthLabel">Enter a password</div>
+                </div>
+              </div>
+
+              <!-- Terms checkbox -->
+              <div class="check-row fade-up-4">
+                <div class="checkbox-custom" id="termsCheck" onclick="toggleCheck()"></div>
+                <label class="check-label">
+                  I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                </label>
+              </div>
+
+              <!-- Continue button -->
+              <button class="btn-primary fade-up-4" onclick="validateAndProceed()" id="continueBtn">
+                <span>Continue →</span>
+              </button>
+
+              <!-- Sign in link -->
+              <p class="fade-up-5" style="text-align:center;font-size:12px;color:rgba(255,255,255,0.3);margin-top:16px;">
+                Already have an account? <span style="color:#a855f7;cursor:pointer;font-weight:600;" onclick="goToScreen(0)">Sign In</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================= -->
+        <!--  SCREEN 2 – INTERESTS                   -->
+        <!-- ======================================= -->
+        <div class="screen" id="screen-2" style="background:#0e0e26;">
+          <div class="notch" style="background:#090920;"></div>
+          <div class="status-bar" style="margin-top:-10px;">
+            <span class="status-time">9:43</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="white" opacity="0.7"><rect x="0" y="4" width="3" height="7" rx="1"/><rect x="4" y="2.5" width="3" height="8.5" rx="1"/><rect x="8" y="0.5" width="3" height="10.5" rx="1"/><rect x="12" y="0" width="3" height="11" rx="1" opacity="0.3"/></svg>
+              <svg width="25" height="13" viewBox="0 0 25 13" fill="none" opacity="0.7"><rect x="0.5" y="0.5" width="21" height="12" rx="3.5" stroke="white" stroke-opacity="0.35"/><rect x="2" y="2" width="18" height="9" rx="2" fill="white"/><path d="M23 4.5v4c.8-.4 1.5-1.1 1.5-2S23.8 4.9 23 4.5z" fill="white" fill-opacity="0.4"/></svg>
+            </div>
+          </div>
+
+          <div class="scroll-view">
+            <div style="padding:16px 24px 48px;">
+              <!-- Nav row -->
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;" class="fade-up-1">
+                <button class="back-btn" onclick="goToScreen(1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <span class="step-label">Step 2 of 3</span>
+              </div>
+
+              <!-- Header -->
+              <div class="fade-up-1" style="margin-bottom:24px;">
+                <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,rgba(124,58,237,0.3),rgba(168,85,247,0.15));border:1px solid rgba(168,85,247,0.2);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px;">✨</div>
+                <h2 class="poppins" style="font-size:24px;font-weight:800;color:#fff;margin-bottom:5px;">What are you into?</h2>
+                <p style="font-size:13px;color:rgba(255,255,255,0.4);line-height:1.5;">Pick at least 3 interests — we'll personalize your feed.</p>
+              </div>
+
+              <!-- Selection counter -->
+              <div class="selection-counter fade-up-2">
+                <span class="counter-text" id="selCount">✓ 3 selected</span>
+                <span class="counter-min" id="selHint">Great start!</span>
+              </div>
+
+              <!-- Interest chips grid -->
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px;" class="fade-up-3" id="interestGrid">
+                <button class="interest-chip selected" onclick="toggleChip(this)">🎨 Design</button>
+                <button class="interest-chip" onclick="toggleChip(this)">💻 Technology</button>
+                <button class="interest-chip selected" onclick="toggleChip(this)">📸 Photography</button>
+                <button class="interest-chip" onclick="toggleChip(this)">🎵 Music</button>
+                <button class="interest-chip selected" onclick="toggleChip(this)">✈️ Travel</button>
+                <button class="interest-chip" onclick="toggleChip(this)">🍕 Food & Cooking</button>
+                <button class="interest-chip" onclick="toggleChip(this)">📚 Reading</button>
+                <button class="interest-chip" onclick="toggleChip(this)">🏋️ Fitness</button>
+                <button class="interest-chip" onclick="toggleChip(this)">🎮 Gaming</button>
+                <button class="interest-chip" onclick="toggleChip(this)">🌿 Nature</button>
+                <button class="interest-chip" onclick="toggleChip(this)">💡 Startups</button>
+                <button class="interest-chip" onclick="toggleChip(this)">🎬 Movies</button>
+                <button class="interest-chip" onclick="toggleChip(this)">🏄 Sports</button>
+                <button class="interest-chip" onclick="toggleChip(this)">🧪 Science</button>
+                <button class="interest-chip" onclick="toggleChip(this)">🎭 Art</button>
+                <button class="interest-chip" onclick="toggleChip(this)">🪴 Wellness</button>
+              </div>
+
+              <button class="btn-primary fade-up-4" onclick="goToScreen(3)" id="finishBtn">
+                <span>Finish Setup 🚀</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================= -->
+        <!--  SCREEN 3 – SUCCESS                     -->
+        <!-- ======================================= -->
+        <div class="screen" id="screen-3" style="background:#0e0e26;overflow:hidden;">
+          <div id="confettiContainer" style="position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;"></div>
+
+          <div class="notch" style="background:#090920;position:relative;z-index:5;"></div>
+          <div class="status-bar" style="margin-top:-10px;position:relative;z-index:5;">
+            <span class="status-time">9:44</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="white" opacity="0.7"><rect x="0" y="4" width="3" height="7" rx="1"/><rect x="4" y="2.5" width="3" height="8.5" rx="1"/><rect x="8" y="0.5" width="3" height="10.5" rx="1"/><rect x="12" y="0" width="3" height="11" rx="1" opacity="0.3"/></svg>
+              <svg width="25" height="13" viewBox="0 0 25 13" fill="none" opacity="0.7"><rect x="0.5" y="0.5" width="21" height="12" rx="3.5" stroke="white" stroke-opacity="0.35"/><rect x="2" y="2" width="20" height="9" rx="2" fill="white"/><path d="M23 4.5v4c.8-.4 1.5-1.1 1.5-2S23.8 4.9 23 4.5z" fill="white" fill-opacity="0.4"/></svg>
+            </div>
+          </div>
+
+          <div class="scroll-view" style="position:relative;z-index:5;">
+            <div style="padding:16px 24px 48px;display:flex;flex-direction:column;align-items:center;min-height:700px;justify-content:center;">
+
+              <!-- Emoji celebration -->
+              <div class="fade-up-1" style="font-size:36px;margin-bottom:20px;">🎉</div>
+
+              <!-- Success ring -->
+              <div class="success-ring pulse-ring fade-up-2" id="successRing" style="opacity:0;">
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+
+              <!-- Heading -->
+              <h2 class="poppins fade-up-3" id="successHeading" style="font-size:30px;font-weight:900;color:#fff;text-align:center;margin-bottom:8px;opacity:0;">
+                Account Created! 🎊
+              </h2>
+              <p class="fade-up-3" id="successSub" style="font-size:14px;color:rgba(255,255,255,0.45);text-align:center;margin-bottom:6px;opacity:0;">
+                Welcome aboard, <span style="color:#c4b5fd;font-weight:600;" id="welcomeName">Yokeswaran</span>!
+              </p>
+              <p class="fade-up-4" style="font-size:12px;color:rgba(255,255,255,0.25);text-align:center;margin-bottom:28px;">Your Nexus journey begins now ✦</p>
+
+              <!-- Profile card -->
+              <div class="glass-card fade-up-4" id="profileCard" style="width:100%;padding:20px;margin-bottom:20px;opacity:0;">
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+                  <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0;" id="profileAvatar">YB</div>
+                  <div style="flex:1;">
+                    <div style="font-size:14px;font-weight:700;color:#fff;" id="profileName">Yokeswaran B</div>
+                    <div style="font-size:12px;color:rgba(255,255,255,0.4);" id="profileEmail">yokes@example.com</div>
+                  </div>
+                  <span style="font-size:10px;font-weight:600;padding:4px 10px;border-radius:100px;background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.25);">✓ Verified</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;" id="selectedInterestTags">
+                  <span class="interest-tag">🎨 Design</span>
+                  <span class="interest-tag">📸 Photography</span>
+                  <span class="interest-tag">✈️ Travel</span>
+                </div>
+              </div>
+
+              <!-- Stats mini -->
+              <div class="fade-up-5" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;margin-bottom:24px;">
+                <div style="text-align:center;padding:12px 8px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);">
+                  <div style="font-size:20px;font-weight:800;color:#a855f7;" id="statInterests">3</div>
+                  <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px;">Interests</div>
+                </div>
+                <div style="text-align:center;padding:12px 8px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);">
+                  <div style="font-size:20px;font-weight:800;color:#10b981;">0</div>
+                  <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px;">Followers</div>
+                </div>
+                <div style="text-align:center;padding:12px 8px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);">
+                  <div style="font-size:20px;font-weight:800;color:#f59e0b;">∞</div>
+                  <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px;">Potential</div>
+                </div>
+              </div>
+
+              <button class="btn-primary" onclick="goToScreen(0)" style="width:100%;margin-bottom:10px;" id="exploreBtn">
+                <span>Start Exploring →</span>
+              </button>
+              <button class="btn-outline" onclick="goToScreen(0)" style="width:100%;font-size:13px;padding:12px;">
+                Complete Your Profile Later
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end phone-shell -->
+
+      <!-- Nav hint -->
+      <p style="font-size:11px;color:rgba(255,255,255,0.2);text-align:center;margin-top:4px;letter-spacing:0.03em;">
+        Tap buttons inside the phone to navigate screens
+      </p>
+    </div><!-- end phone-wrap -->
+
+    <!-- RIGHT INFO PANEL (desktop only) -->
+    <div class="info-panel" style="align-self:center;">
+      <div class="info-card" id="screen-info-card">
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(168,85,247,0.8);margin-bottom:8px;">Current Screen</div>
+        <h3 id="currentScreenTitle" style="font-size:18px;margin-bottom:6px;">① Splash Screen</h3>
+        <p id="currentScreenDesc" style="font-size:13px;color:rgba(255,255,255,0.45);">Modern logo layout with a catchy welcome tagline, social proof, and clean CTA buttons to begin or log in.</p>
+      </div>
+      <div class="info-card">
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(168,85,247,0.8);margin-bottom:10px;">Student Details</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:12px;color:rgba(255,255,255,0.4);">Name</span>
+            <span style="font-size:12px;font-weight:600;color:#fff;">Yokeswaran B</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:12px;color:rgba(255,255,255,0.4);">Roll No</span>
+            <span style="font-size:11px;font-weight:600;color:#c4b5fd;font-family:monospace;">2403727724321182</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:12px;color:rgba(255,255,255,0.4);">Internship</span>
+            <span style="font-size:12px;font-weight:600;color:#fff;">CODSOFT</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:12px;color:rgba(255,255,255,0.4);">Task</span>
+            <span style="font-size:12px;font-weight:600;color:#10b981;">01 — Completed ✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="page-footer">
+    <p>© 2024 Yokeswaran B · CODSOFT UI/UX Internship · Roll No: 2403727724321182 · Task 01: Mobile App Signup Flow</p>
+    <p style="margin-top:4px;font-size:11px;color:rgba(255,255,255,0.15);">Built with HTML · TailwindCSS · Vanilla JavaScript</p>
+  </footer>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    // ── STATE ──
+    let currentScreen = 0;
+    let termsChecked = false;
+    let selectedChips = 3;
+    let eyeVisible = false;
+
+    const screenInfo = [
+      { title: '① Splash Screen', desc: 'Modern logo layout with a catchy welcome tagline, social proof, and clean CTA buttons to begin or log in.' },
+      { title: '② Credentials Input', desc: 'Clean form fields for Name, Email, and Password with real-time validation, strength indicator, and social login options.' },
+      { title: '③ Personalization', desc: 'Interactive interest chip selection with live counter. Users pick at least 3 topics to personalise their feed.' },
+      { title: '④ Success Screen', desc: 'Animated checkmark success state with confetti, profile preview, selected interests, and onboarding stats.' }
+    ];
+
+    // ── SCREEN TRANSITION ──
+    function goToScreen(target) {
+      if (currentScreen === target) return;
+      const cur = document.getElementById(`screen-${currentScreen}`);
+      const nxt = document.getElementById(`screen-${target}`);
+      const forward = target > currentScreen;
+
+      cur.classList.remove('active');
+      cur.classList.add(forward ? 'exit-left' : 'exit-right');
+
+      // Start next screen offscreen
+      nxt.style.transform = forward ? 'translateX(110%)' : 'translateX(-110%)';
+      nxt.style.opacity = '0';
+
+      setTimeout(() => {
+        cur.classList.remove('exit-left', 'exit-right');
+        cur.style.transform = '';
+        cur.style.opacity = '';
+        nxt.classList.add('active');
+        nxt.style.transform = '';
+        nxt.style.opacity = '';
+        currentScreen = target;
+        updateUI();
+        if (target === 3) triggerSuccess();
+      }, 30);
+    }
+
+    function jumpToScreen(n) { goToScreen(n); }
+
+    function updateUI() {
+      // Dots
+      for (let i = 0; i < 4; i++) {
+        const d = document.getElementById(`pd-${i}`);
+        d.className = 'prog-dot' + (i === currentScreen ? ' active' : i < currentScreen ? ' done' : '');
+      }
+      // Tabs
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`tab-${i}`).classList.toggle('active', i === currentScreen);
+      }
+      // Info panel
+      document.getElementById('currentScreenTitle').textContent = screenInfo[currentScreen].title;
+      document.getElementById('currentScreenDesc').textContent = screenInfo[currentScreen].desc;
+    }
+
+    // ── PASSWORD TOGGLE ──
+    function togglePass() {
+      const inp = document.getElementById('passInput');
+      eyeVisible = !eyeVisible;
+      inp.type = eyeVisible ? 'text' : 'password';
+      document.getElementById('eyeIcon').innerHTML = eyeVisible
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+
+    // ── STRENGTH ──
+    function checkStrength(val) {
+      const segs = ['seg1','seg2','seg3','seg4'];
+      const classes = ['active-weak','active-fair','active-good','active-strong'];
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/\d/.test(val) && /[^a-zA-Z0-9]/.test(val)) score++;
+      const labels = ['','Weak','Fair','Good','Strong 💪'];
+      const colors = ['','#ef4444','#f59e0b','#a855f7','#10b981'];
+      segs.forEach((id, i) => {
+        document.getElementById(id).className = 'strength-seg' + (i < score ? ` ${classes[score - 1]}` : '');
+      });
+      const lbl = document.getElementById('strengthLabel');
+      lbl.textContent = val.length ? `Password strength: ${labels[score]}` : 'Enter a password';
+      lbl.style.color = val.length ? colors[score] : 'rgba(255,255,255,0.4)';
+    }
+
+    // ── VALIDATION ──
+    function validateName(inp) {
+      const err = document.getElementById('nameErr');
+      if (inp.value.trim().length > 0 && inp.value.trim().length < 2) {
+        inp.classList.add('error'); err.classList.add('show');
+      } else {
+        inp.classList.remove('error'); err.classList.remove('show');
+      }
+    }
+    function validateEmail(inp) {
+      const err = document.getElementById('emailErr');
+      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value);
+      if (inp.value && !valid) {
+        inp.classList.add('error'); err.classList.add('show');
+      } else {
+        inp.classList.remove('error'); err.classList.remove('show');
+      }
+    }
+
+    function validateAndProceed() {
+      const name = document.getElementById('nameInput').value.trim();
+      const email = document.getElementById('emailInput').value.trim();
+      const pass = document.getElementById('passInput').value;
+      let ok = true;
+
+      if (name.length < 2) {
+        document.getElementById('nameInput').classList.add('error');
+        document.getElementById('nameErr').classList.add('show');
+        ok = false;
+      }
+      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      if (!validEmail) {
+        document.getElementById('emailInput').classList.add('error');
+        document.getElementById('emailErr').classList.add('show');
+        ok = false;
+      }
+      if (pass.length < 6) {
+        document.getElementById('passInput').classList.add('error');
+        ok = false;
+      }
+      if (ok) {
+        // Pre-fill success screen
+        if (name) {
+          const fn = name.split(' ')[0];
+          document.getElementById('welcomeName').textContent = fn;
+          document.getElementById('profileName').textContent = name;
+          const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+          document.getElementById('profileAvatar').textContent = initials;
+        }
+        if (email) document.getElementById('profileEmail').textContent = email;
+        goToScreen(2);
+      }
+    }
+
+    // ── TERMS CHECKBOX ──
+    function toggleCheck() {
+      termsChecked = !termsChecked;
+      document.getElementById('termsCheck').classList.toggle('checked', termsChecked);
+    }
+
+    // ── SOCIAL BUTTON ANIMATION ──
+    function animateSocialBtn(btn) {
+      btn.style.transform = 'scale(0.95)';
+      btn.style.background = 'rgba(255,255,255,0.14)';
+      setTimeout(() => {
+        btn.style.transform = '';
+        btn.style.background = '';
+      }, 200);
+    }
+
+    // ── INTEREST CHIPS ──
+    function toggleChip(chip) {
+      chip.classList.toggle('selected');
+      const all = document.querySelectorAll('.interest-chip');
+      let count = 0;
+      all.forEach(c => { if (c.classList.contains('selected')) count++; });
+      selectedChips = count;
+      document.getElementById('selCount').textContent = `✓ ${count} selected`;
+      const hint = count < 3 ? `Select ${3 - count} more` : count === 3 ? 'Great start!' : `${count} — awesome!`;
+      document.getElementById('selHint').textContent = hint;
+      document.getElementById('statInterests').textContent = count;
+
+      // Update interest tags on success screen
+      const tags = document.getElementById('selectedInterestTags');
+      tags.innerHTML = '';
+      document.querySelectorAll('.interest-chip.selected').forEach(c => {
+        const tag = document.createElement('span');
+        tag.className = 'interest-tag';
+        tag.textContent = c.textContent.replace(/^✓ /, '');
+        tags.appendChild(tag);
+      });
+    }
+
+    // ── SUCCESS ANIMATION ──
+    function triggerSuccess() {
+      // Animate icon and text
+      const ring = document.getElementById('successRing');
+      const heading = document.getElementById('successHeading');
+      const sub = document.getElementById('successSub');
+      const card = document.getElementById('profileCard');
+
+      ring.style.opacity = '0';
+      heading.style.opacity = '0';
+      sub.style.opacity = '0';
+      card.style.opacity = '0';
+
+      setTimeout(() => {
+        ring.style.opacity = '1';
+        ring.style.animation = 'successPop 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, pulseRing 2s 0.7s ease infinite';
+      }, 200);
+      setTimeout(() => {
+        heading.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        heading.style.opacity = '1';
+      }, 500);
+      setTimeout(() => {
+        sub.style.transition = 'opacity 0.5s ease';
+        sub.style.opacity = '1';
+      }, 700);
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, 900);
+
+      // Confetti
+      spawnConfetti();
+    }
+
+    function spawnConfetti() {
+      const container = document.getElementById('confettiContainer');
+      container.innerHTML = '';
+      const colors = ['#7c3aed','#a855f7','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#fbbf24','#34d399'];
+      const shapes = ['50%', '2px', '100px'];
+      for (let i = 0; i < 60; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const size = 6 + Math.random() * 8;
+        p.style.cssText = `
+          left: ${Math.random() * 100}%;
+          top: -${10 + Math.random() * 20}px;
+          width: ${size}px; height: ${size}px;
+          background: ${color};
+          border-radius: ${shapes[Math.floor(Math.random() * shapes.length)]};
+          animation-duration: ${1.8 + Math.random() * 2.5}s;
+          animation-delay: ${Math.random() * 1.2}s;
+          opacity: 1;
+        `;
+        container.appendChild(p);
+      }
+    }
+
+    // ── CLOCK ──
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours().toString().padStart(2,'0');
+      const m = now.getMinutes().toString().padStart(2,'0');
+      const t = `${h}:${m}`;
+      document.querySelectorAll('.status-time').forEach(el => el.textContent = t);
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // Init
+    updateUI();
+  </script>
+</body>
+</html>
